@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script>try{document.documentElement.dataset.theme=localStorage.getItem("commlab:theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CommLab Virtual Bench</title>
@@ -55,7 +55,7 @@ button,select,input{font:inherit;color:inherit}
 .cstat{min-height:22px;padding:3px 10px;font:13px "Share Tech Mono",monospace;background:#e8f8fb;border-top:1px solid #bde3ea;color:#035;display:flex;gap:18px;flex-wrap:wrap}.cstat:empty{display:none}
 .ctab{max-height:260px;overflow:auto;border-top:1px solid var(--line)}.ctab table{border-collapse:collapse;font:12px "Share Tech Mono",monospace;width:100%}.ctab th{position:sticky;top:0;background:#eef1f6;font-weight:700}.ctab td,.ctab th{border:1px solid #e1e5ec;padding:2px 8px;text-align:right}
 .evdone{margin-left:auto;border:1px solid #0aa;background:#0aa;color:#fff;border-radius:6px;padding:1px 10px;font:600 12px "Red Hat Text";cursor:pointer}.evb:disabled{opacity:.45}
-.clive{font:600 12px "Share Tech Mono",monospace;margin-right:12px;opacity:.75}.clive.on{color:#5dff9e;opacity:1}.clive.on.blink{text-shadow:0 0 8px #5dff9e}.sfxb{background:none;border:0;font-size:17px;cursor:pointer;padding:0 6px;margin-left:4px}
+.clive{font:600 12px "Share Tech Mono",monospace;margin-right:12px;opacity:.75}.clive.on{color:#5dff9e;opacity:1}.clive.on.blink{text-shadow:0 0 8px #5dff9e}.sfxb{background:none;border:0;font-size:17px;cursor:pointer;padding:0 6px;margin-left:4px}.thb{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:99px;border:1px solid #ffffff33;color:inherit;transition:transform .25s}.thb:hover{transform:rotate(20deg);border-color:var(--mag)}.thb svg{width:18px;height:18px}
 
 /* ---- luxury pass ---- */
 .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px),linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);pointer-events:none}
@@ -89,6 +89,49 @@ button,select,input{font:inherit;color:inherit}
 @media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
 .ghl{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:inherit}.ghl:hover{background:#ffffff14}
 [hidden]{display:none!important}
+/* ---- dark screen fixes ---- */
+:root[data-theme=dark] .sa{background:#14244d;color:#dbe3f6}
+:root[data-theme=dark] .stab th{background:#17295a;color:#c9d3ee}
+:root[data-theme=dark] .stab .pend{color:#6d7aa0}
+:root[data-theme=dark] .sfit{background:#0f3b26;color:#a7f3c5}
+:root[data-theme=dark] .vok{background:#0f3b26;color:#86efac}
+:root[data-theme=dark] .vok.w{background:#3d2a06;color:#fcd34d}
+:root[data-theme=dark] .ctab th{background:#17295a;color:#c9d3ee}
+:root[data-theme=dark] .ctab td,:root[data-theme=dark] .ctab th{border-color:#2a3a6a}
+:root[data-theme=dark] .cstat{background:#0d2f36;border-top-color:#135c66;color:#9be7f2}
+/* ---- light screen ---- */
+:root[data-theme=light] .top{background:#ffffffeb;backdrop-filter:blur(12px);color:#0b1f4b;border-bottom:1px solid #e3e7f0;box-shadow:0 6px 24px #0b1f4b0d}
+:root[data-theme=light] .brand{color:#0b1f4b}
+:root[data-theme=light] .top nav a{color:#3a4668}
+:root[data-theme=light] .top nav a:hover,:root[data-theme=light] .top nav a.on{background:#0b1f4b0d;color:#0b1f4b}
+:root[data-theme=light] .thb{border-color:#0b1f4b2a}
+:root[data-theme=light] .ghl:hover{background:#0b1f4b0d}
+:root[data-theme=light] .hero{background:radial-gradient(1000px 500px at 50% -12%,#ffe3ee 0%,transparent 60%),radial-gradient(800px 480px at 95% 0%,#e3ecff,transparent 60%),#fbfaf6;color:#0b1f4b}
+:root[data-theme=light] .hero::before{background-image:linear-gradient(#0b1f4b0b 1px,transparent 1px),linear-gradient(90deg,#0b1f4b0b 1px,transparent 1px),linear-gradient(#0b1f4b05 1px,transparent 1px),linear-gradient(90deg,#0b1f4b05 1px,transparent 1px)}
+:root[data-theme=light] .hero::after{background:radial-gradient(circle,#e0115f14,transparent 60%)}
+:root[data-theme=light] .dua{background-image:linear-gradient(100deg,#7a560f 0%,#b8860b 30%,#e0b44a 48%,#b8860b 66%,#6e4c0b 100%);filter:drop-shadow(0 2px 10px #b8860b22)}
+:root[data-theme=light] .dua-en{color:#5a6688}
+:root[data-theme=light] .by,:root[data-theme=light] .collab{color:#6b7799}
+:root[data-theme=light] .collab b,:root[data-theme=light] .kicker{color:#a8761a}
+:root[data-theme=light] .orn i{background:linear-gradient(90deg,transparent,#c99a2e)}
+:root[data-theme=light] .sigcap{color:#3a4668}
+:root[data-theme=light] .sigcap span{background:#ffffffb3;border-color:#0b1f4b1f}
+:root[data-theme=light] .chan{background:linear-gradient(160deg,#ffffff,#f3f5fb)!important;box-shadow:0 18px 40px #0b1f4b14;border-color:#d6dcea}
+:root[data-theme=light] .chan small{color:#5a6688}
+:root[data-theme=light] .chan b{color:#0b1f4b}
+:root[data-theme=light] .chan canvas{background:#eef2fa}
+:root[data-theme=light] .chan .tag[style*="d7263d"]{color:#c01f35!important;background:#d7263d14!important}
+:root[data-theme=light] .chan .tag[style*="1f5fd1"]{color:#1f5fd1!important;background:#1f5fd114!important}
+:root[data-theme=light] .hgrid{border-top-color:#0b1f4b14}
+:root[data-theme=light] .hero p.lead,:root[data-theme=light] .facts{color:#3a4668}
+:root[data-theme=light] .facts b{color:#0b1f4b}
+:root[data-theme=light] .hero .btn{border-color:#0b1f4b26;background:#fff;color:#0b1f4b}
+:root[data-theme=light] .hero .btn.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+:root[data-theme=light] .grad{background-image:linear-gradient(90deg,#e0115f,#3d5fd6 55%,#0f9d6a)}
+:root[data-theme=light] .ticker{background:#f3f1ea;color:#3a4668;border-color:#0b1f4b14}
+:root[data-theme=light] .ticker::before{background:linear-gradient(90deg,#f3f1ea,transparent)}
+:root[data-theme=light] .ticker::after{background:linear-gradient(-90deg,#f3f1ea,transparent)}
+
 </style>
 </head>
 <body>
@@ -101,7 +144,7 @@ button,select,input{font:inherit;color:inherit}
 .top nav a:hover,.top nav a.on{background:#ffffff1a;color:#fff}
 </style>
 <header class="top"><a class="brand" href="#home"><i>∿</i>CommLab Virtual Bench</a>
-<nav><a href="#home" data-nav="home">Home</a><a href="#experiments" data-nav="experiments">Experiments</a><a href="#bench" data-nav="bench">Bench</a><a href="#kits" data-nav="kits">Kits</a><a href="#verify" data-nav="verify">Accuracy</a><a class="ghl ext" data-repo="" href="#" title="Source on GitHub" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><button id="sfxBtn" class="sfxb" aria-label="Sounds">🔊</button></nav></header>
+<nav><a href="#home" data-nav="home">Home</a><a href="#experiments" data-nav="experiments">Experiments</a><a href="#bench" data-nav="bench">Bench</a><a href="#kits" data-nav="kits">Kits</a><a href="#verify" data-nav="verify">Accuracy</a><a class="ghl ext" data-repo="" href="#" title="Source on GitHub" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><button id="themeBtn" class="sfxb thb" aria-label="Light or dark screen"></button><button id="sfxBtn" class="sfxb" aria-label="Sounds">🔊</button></nav></header>
 
 <main id="v-home">
 <style>
@@ -210,7 +253,7 @@ footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1p
 <section class="band" id="news"><div class="wrap">
  <div class="sec-h"><div><h2>What’s new</h2><p>The bench keeps improving. Found something wrong or have an idea? <a class="ext" data-repo="issues/new/choose" href="#">Tell us on GitHub</a>.</p></div></div>
  <ol class="news">
-  <li><time>11 Dec 2026</time><div><b>Public release</b> — open source on GitHub, report-a-problem links on every page, What’s new.</div></li>
+  <li><time>11 Dec 2026</time><div><b>Public release</b> — open source on GitHub, report-a-problem links on every page, What’s new, and a light / dark screen switch (☀ / ☾ in the top bar).</div></li>
   <li><time>10 Dec 2026</time><div><b>CASSY Lab 2 tools</b> — markers, measure difference, zoom, undo/redo, per-channel shift &amp; scale, value table, true-sampling look, continuous measurement with trigger.</div></li>
   <li><time>10 Dec 2026</time><div><b>Lab sheets</b> — every question of the manual answered; 21 tables filled live from the bench; live probe on every socket; sounds.</div></li>
   <li><time>9 Dec 2026</time><div><b>Experiments 3 and 8</b> — noise &amp; SNR, PCM with TDM, quantization noise, DPCM. Accuracy report against theory.</div></li>

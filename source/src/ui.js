@@ -555,6 +555,7 @@ function initCassy() {
   $('#cB').onchange = e => { evPush('UB1 on/off'); S.cas.b = e.target.checked; drawScope(); readouts(); };
   $('#cRun').onclick = toggleRun;
   $('#cTrig').onchange = e => { evPush('trigger'); S.cas.trig = e.target.checked; sfx('tick'); update(true); };
+  const tb = $('#themeBtn'); if (tb) { const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>', MOON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>'; const cur = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; const ui = () => { const t = cur(); tb.innerHTML = t === 'dark' ? SUN : MOON; tb.title = t === 'dark' ? 'Switch to light screen' : 'Switch to dark screen'; }; ui(); tb.onclick = () => { const t = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('commlab:theme', t); } catch (e) {} ui(); sfx('tick'); try { heroAnim.draw && !$('#v-home').hidden && heroAnim.draw(); window.dispatchEvent(new Event('resize')); } catch (e) {} }; }
   const sb = $('#sfxBtn'); if (sb) { const ui = () => { sb.textContent = SFXON ? '🔊' : '🔇'; sb.title = SFXON ? 'Sounds on — click to mute' : 'Sounds off — click to turn on'; }; ui(); sb.onclick = () => { SFXON = !SFXON; try { localStorage.setItem('commlab:sfx', SFXON ? '1' : '0'); } catch (e) {} ui(); sfx('tick'); }; }
   liveTick();
   $('#cSnap').onclick = snap;
@@ -736,21 +737,23 @@ function heroAnim() {
     g.lineWidth = 1.2; g.strokeStyle = '#e0115f55'; g.beginPath();
     for (let x = 0; x <= xr; x += 2) { const y = H * .53 + 4 * Math.sin(x * .25 - tt * 6) * (0.6 + 0.4 * Math.sin(x * .012 - tt)); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
     // faint letter bodies
-    g.globalAlpha = .13; g.drawImage(mask, 0, 0, W, H); g.globalAlpha = 1;
+    const LT = document.documentElement.dataset.theme === 'light';
+    if (LT) { const b0 = buf.getContext('2d'); b0.setTransform(1, 0, 0, 1, 0, 0); b0.globalCompositeOperation = 'source-over'; b0.clearRect(0, 0, buf.width, buf.height); b0.drawImage(mask, 0, 0); b0.globalCompositeOperation = 'source-in'; b0.fillStyle = '#0b1f4b'; b0.fillRect(0, 0, buf.width, buf.height); g.globalAlpha = .08; g.drawImage(buf, 0, 0, W, H); g.globalAlpha = 1; }
+    else { g.globalAlpha = .13; g.drawImage(mask, 0, 0, W, H); g.globalAlpha = 1; }
     // dense modulated carrier, then keep only what lies inside the letters
     const b = buf.getContext('2d'); b.setTransform(d, 0, 0, d, 0, 0); b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, W, H);
-    const grad = b.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#ff5f8f'); grad.addColorStop(.5, '#ffffff'); grad.addColorStop(1, '#7fb0ff');
+    const grad = b.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#ff5f8f'); grad.addColorStop(.5, LT ? '#24357a' : '#ffffff'); grad.addColorStop(1, '#7fb0ff');
     b.strokeStyle = grad; b.lineWidth = mask.fs > 110 ? 1.6 : 1.2;
     const amp = mask.fs * .62, kx = mask.fs > 110 ? .9 : 1.4;
     for (const ly of mask.lines) { b.beginPath(); for (let x = 0; x <= xr; x += .6) { const env = .55 + .45 * Math.sin(x * .02 - tt * 2.2), y = H * ly + amp * env * Math.sin(x * kx - tt * 14); x ? b.lineTo(x, y) : b.moveTo(x, y); } b.stroke(); } b.globalCompositeOperation = 'destination-in'; b.drawImage(mask, 0, 0, W, H);
-    g.save(); g.shadowColor = '#ff4d8d'; g.shadowBlur = 14; g.drawImage(buf, 0, 0, W, H); g.restore(); g.drawImage(buf, 0, 0, W, H);
+    g.save(); g.shadowColor = LT ? '#ff4d8d66' : '#ff4d8d'; g.shadowBlur = LT ? 8 : 14; g.drawImage(buf, 0, 0, W, H); g.restore(); g.drawImage(buf, 0, 0, W, H);
     // the scanning beam while it writes
     if (reveal < 1) { const lg = g.createLinearGradient(xr - 40, 0, xr, 0); lg.addColorStop(0, '#e0115f00'); lg.addColorStop(1, '#ff9ab8cc'); g.fillStyle = lg; g.fillRect(xr - 40, 0, 40, H); }
   }
   function drawCh(cv, kind, now) {
     const [W, H, d] = fit(cv); if (!W) return; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-    g.strokeStyle = '#ffffff12'; for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(W * i / 8, 0); g.lineTo(W * i / 8, H); g.stroke(); }
-    const tt = reduce ? 0 : now / 1000, col = kind === 'am' ? '#ff6b81' : '#7fa8ff'; g.strokeStyle = col; g.lineWidth = 1.5; g.shadowColor = col; g.shadowBlur = 6; g.beginPath();
+    g.strokeStyle = document.documentElement.dataset.theme === 'light' ? '#0b1f4b12' : '#ffffff12'; for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(W * i / 8, 0); g.lineTo(W * i / 8, H); g.stroke(); }
+    const tt = reduce ? 0 : now / 1000, col = document.documentElement.dataset.theme === 'light' ? (kind === 'am' ? '#d7263d' : '#1f5fd1') : (kind === 'am' ? '#ff6b81' : '#7fa8ff'); g.strokeStyle = col; g.lineWidth = 1.5; g.shadowColor = col; g.shadowBlur = 6; g.beginPath();
     let ph = 0;
     for (let x = 0; x <= W; x++) { const u = x / W * 3 + tt * .5; let y;
       if (kind === 'am') y = (1 + .55 * Math.sin(TAU * u)) * Math.cos(TAU * u * 14) * .38;
