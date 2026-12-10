@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CommLab Virtual Bench</title>
+<meta name="description" content="Wire the Leybold kits of the ENEE4113 Communication Lab (Birzeit University) in your browser and see the CASSY Lab waveforms and spectra you should get — AM, DSB/SSB, FM, PM, PAM, PCM, DPCM, delta modulation, ASK, FSK, PSK. By Ahmad Qatu.">
+<meta name="theme-color" content="#0b1f4b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CommLab Virtual Bench — ENEE4113 Communication Lab">
+<meta property="og:description" content="Wire the Leybold kits, open CASSY Lab, see the waveform and spectrum before the session. 11 experiments, lab sheets, accuracy report. By Ahmad Qatu · supervised by Dr. Ashraf Al-Rimawi & Dr. Rawan Sobh.">
+<meta property="og:image" content="__SITE_URL__docs/social.png">
+<meta property="og:url" content="__SITE_URL__">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e0115f'/%3E%3Cpath d='M5 17c3-9 5-9 7 0s4 9 7 0 4-9 8 0' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="claude:search" content="An interactive virtual bench for the ENEE4113 Communication Lab: drag wires between drawn copies of the Leybold training kits, set the function generator and knobs, then read the result on a CASSY Lab style oscilloscope and FFT. Covers AM, DSB/SSB, FM, PM, PAM, PCM, delta modulation, ASK, FSK and PSK with wiring checks, expected readings and model answers. A lab simulator, circuit trainer and prelab study aid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident lab instrument — precise, bright, built for the bench and for exam week.
+   IDEA: the Leybold training rack itself: white kit panels, red/grey/black/blue rails, magenta rack posts, a CASSY screen.
+   PICTURE: a live CASSY-style trace in the hero; on the bench, the drawn rack with real patch wires.
+   COLOUR and TYPE: oxford blue #0b1f4b field, white panels, rack magenta #e0115f accent; Red Hat Display/Text, Amiri for the dua, LCD mono for displays.
+   LAYOUT: hero band, experiment index, kit gallery; the bench is an app: guide | rack over CASSY + inspector. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#070f26);--ink:light-dark(#0d1530,#e8edf8);--mute:light-dark(#55607a,#9aa6c2);--card:light-dark(#fff,#0f1a3a);--line:light-dark(#dde2ec,#22305a);--navy:#0b1f4b;--mag:#e0115f;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--ua:#d7263d;--ub:#1f5fd1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button,select,input{font:inherit;color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ubnote{display:block;margin-top:6px;color:var(--ub);font-size:.92em}.vstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 22px}.vstats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}.vstats b{display:block;font:700 34px "Share Tech Mono",monospace;color:var(--ink)}.vstats span{color:var(--mute);font-size:14px}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.vcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.vcard h3{margin:0;padding:12px 16px;font-size:16px;background:linear-gradient(90deg,var(--navy),#1b3a7a);color:#fff;display:flex;justify-content:space-between;align-items:center}.vcard h3 a{color:#fff;opacity:.85;font-size:13px;font-weight:600}
+.vcard table{width:100%;border-collapse:collapse;font-size:14px}.vcard td,.vcard th{padding:8px 12px;border-top:1px solid var(--line);text-align:right;vertical-align:top}.vcard th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}.vcard td:first-child,.vcard th:first-child{text-align:left}.vcard td.n{font-family:"Share Tech Mono",monospace;white-space:nowrap}.vcard small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.vok{display:inline-block;min-width:58px;padding:2px 8px;border-radius:99px;font:600 12px "Share Tech Mono",monospace;text-align:center;background:#dcfce7;color:#166534}.vok.w{background:#fef3c7;color:#92400e}.vnote{margin-top:18px;color:var(--mute);max-width:880px}
+@media(max-width:900px){.vgrid{grid-template-columns:1fr}.vstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.push{cursor:pointer}.push circle{transition:transform .08s}.push:active circle:last-of-type{transform:scale(.82);transform-box:fill-box;transform-origin:center}.push:hover circle:first-of-type{stroke:#ffb020}.vtabs{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}.vtabs button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:600 14px "Red Hat Text";cursor:pointer;color:inherit}.vtabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sheet .shintro{color:var(--mute);font-size:14px;margin:4px 0 10px}.shh{margin:18px 0 8px;font-size:16px;color:var(--navy);border-bottom:2px solid var(--mag);padding-bottom:4px}
+.sq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px}.sqh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.sn{width:24px;height:24px;border-radius:99px;background:var(--navy);color:#fff;font:700 12px "Red Hat Text";display:grid;place-items:center;flex:none}.sr{font:600 12px "Share Tech Mono",monospace;color:var(--mute);flex:1}
+.sgo{min-height:30px!important;padding:0 10px!important;font-size:13px!important}.sqq{font-weight:600;margin-bottom:8px}.sa{background:#f3f6fb;border-left:3px solid var(--ub);border-radius:6px;padding:8px 10px;font-size:14px;margin-top:8px;line-height:1.5}.sa .xt{margin-top:6px}
+.stw{overflow-x:auto}.stab{border-collapse:collapse;width:100%;font-size:13px}.stab th,.stab td{border:1px solid var(--line);padding:5px 7px;text-align:center}.stab th{background:#eef1f6;font-size:12px}.stab td{font-family:"Share Tech Mono",monospace}.stab .pend{color:#aab}
+.sacts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.sacts .btn{min-height:34px;font-size:13px}.sprog{font-size:12px;color:var(--mute)}.sfit{margin-top:8px;padding:8px 10px;border-radius:8px;background:#dcfce7;color:#14532d;font-size:14px}.schart{width:100%;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px}
+#printwrap{display:none}@media print{body.printing>*:not(#printwrap){display:none!important}body.printing #printwrap{display:block;padding:0 8mm;color:#000}#printwrap h1{font-size:22px;margin:0 0 4px}#printwrap .pcred{font-size:12px;color:#444;margin:0 0 10px}#printwrap .sq{break-inside:avoid;border:1px solid #bbb}#printwrap .shh{break-after:avoid}}
+.flow{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1.5 22;opacity:.8;pointer-events:none;filter:drop-shadow(0 0 2px #fff);animation:flow 1s linear infinite}.flow.rev{animation-direction:reverse}@keyframes flow{to{stroke-dashoffset:-47}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none;opacity:.5}}
+.tip .probe{display:block;margin-top:6px}.tip .pst{font:12px "Share Tech Mono",monospace;margin-top:3px;color:#cfe}.tip .ptl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#38f9a0;margin-top:5px}
+.ctools.ev{border-top:1px dashed var(--line);padding-top:6px;margin-top:-2px}.evt button{font-size:12px!important;padding:0 8px!important}.evt button.on{background:#0aa!important;color:#fff!important}.evb{min-height:30px!important;font-size:12px!important;padding:0 9px!important}.cnum.sm{width:52px!important;min-height:30px!important}.chtr{font-size:13px;display:inline-flex;align-items:center;gap:3px}
+.cfig{position:relative}.cmenu{position:fixed;z-index:60;background:#fff;border:1px solid #9aa;box-shadow:0 8px 24px #0003;border-radius:4px;padding:4px 0;font:13px "Segoe UI",Arial,sans-serif;min-width:240px}.cmenu div{padding:5px 14px 5px 26px;cursor:pointer;display:flex;justify-content:space-between;gap:18px;color:#111}.cmenu div:hover{background:#cce4f7}.cmenu div kbd{color:#666;font:12px "Segoe UI",Arial}.cmenu hr{border:0;border-top:1px solid #ddd;margin:4px 0}.cmenu .sub{font-weight:600;color:#555;cursor:default;padding-left:14px}.cmenu .sub:hover{background:none}
+.evtext{position:absolute;z-index:21;font:13px Arial;padding:3px 6px;border:1px solid #0aa;border-radius:3px;width:200px}
+.cstat{min-height:22px;padding:3px 10px;font:13px "Share Tech Mono",monospace;background:#e8f8fb;border-top:1px solid #bde3ea;color:#035;display:flex;gap:18px;flex-wrap:wrap}.cstat:empty{display:none}
+.ctab{max-height:260px;overflow:auto;border-top:1px solid var(--line)}.ctab table{border-collapse:collapse;font:12px "Share Tech Mono",monospace;width:100%}.ctab th{position:sticky;top:0;background:#eef1f6;font-weight:700}.ctab td,.ctab th{border:1px solid #e1e5ec;padding:2px 8px;text-align:right}
+.evdone{margin-left:auto;border:1px solid #0aa;background:#0aa;color:#fff;border-radius:6px;padding:1px 10px;font:600 12px "Red Hat Text";cursor:pointer}.evb:disabled{opacity:.45}
+.clive{font:600 12px "Share Tech Mono",monospace;margin-right:12px;opacity:.75}.clive.on{color:#5dff9e;opacity:1}.clive.on.blink{text-shadow:0 0 8px #5dff9e}.sfxb{background:none;border:0;font-size:17px;cursor:pointer;padding:0 6px;margin-left:4px}
+
+/* ---- luxury pass ---- */
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px),linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);pointer-events:none}
+.hero::after{content:"";position:absolute;width:900px;height:900px;left:-300px;top:-420px;background:radial-gradient(circle,#e0115f22,transparent 60%);filter:blur(10px);animation:drift 18s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(1100px,260px)}}
+.hero .wrap{position:relative;z-index:1}
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 6px;opacity:.95}.orn i{height:1px;width:min(22vw,220px);background:linear-gradient(90deg,transparent,#e9c46a)}.orn i:last-child{transform:scaleX(-1)}.orn.sm{margin:8px auto 2px}.orn.sm i{width:min(10vw,90px)}
+.dua{background:linear-gradient(100deg,#f8e7b0 0%,#e9c46a 30%,#fff6d8 48%,#e9c46a 66%,#c99a2e 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shine 9s linear infinite;text-shadow:none;filter:drop-shadow(0 2px 14px #e9c46a33)}
+@keyframes shine{to{background-position:-220% 0}}
+.dua-en{letter-spacing:.01em}
+.chan{position:relative;background:linear-gradient(160deg,#0d1a3d,#091330)!important;isolation:isolate}
+.chan::before{content:"";position:absolute;inset:-1px;border-radius:17px;padding:1px;background:conic-gradient(from var(--a,0deg),#e0115f,#2f6bff,#38f9a0,#e9c46a,#e0115f);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 7s linear infinite;opacity:.75;z-index:-1}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes spin{to{--a:360deg}}
+.kicker{font:700 12px "Share Tech Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#e9c46a;margin:0 0 10px}
+.grad{background:linear-gradient(90deg,#ff6b9a,#8fb3ff 55%,#5dffb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.facts{gap:22px 30px!important}.facts span{position:relative;padding-left:14px}.facts span::before{content:"";position:absolute;left:0;top:6px;bottom:4px;width:2px;border-radius:2px;background:linear-gradient(#e0115f,#2f6bff)}
+.ticker{background:#08112b;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14;overflow:hidden;white-space:nowrap;color:#cdd7f2;font:14px "STIX Two Text",serif;position:relative}
+.ticker::before,.ticker::after{content:"";position:absolute;top:0;bottom:0;width:80px;z-index:1}.ticker::before{left:0;background:linear-gradient(90deg,#08112b,transparent)}.ticker::after{right:0;background:linear-gradient(-90deg,#08112b,transparent)}
+.tk{display:inline-flex;gap:46px;padding:12px 0;animation:tick 70s linear infinite}.tk span::before{content:"◆";color:#e9c46a;font-size:9px;margin-right:46px;vertical-align:middle;opacity:.7}
+@keyframes tick{to{transform:translateX(-50%)}}
+.ecard{position:relative;overflow:hidden}.ecard::after{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),#e0115f14,transparent 45%);opacity:0;transition:opacity .2s;pointer-events:none}.ecard:hover::after{opacity:1}
+.ecard:hover{border-color:#e0115f55!important}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.dua,.tk,.hero::after,.chan::before{animation:none}.reveal{opacity:1;transform:none}}
+.collab{text-align:center;margin:14px auto 0;font-size:12px;color:#9fb0db;letter-spacing:.03em}.collab span{font-style:italic;opacity:.85}.collab b{color:#e9c46a;font-weight:600}
+.news{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:900px}.news li{display:grid;grid-template-columns:120px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}.news time{font:600 13px "Share Tech Mono",monospace;color:var(--mag)}.news .ext,.sec-h .ext{color:var(--mag);font-weight:700}
+@media(max-width:560px){.news li{grid-template-columns:1fr;gap:4px}}
+.foot{background:#06102a;color:#cdd7f2;padding:46px 0 18px;margin-top:0}.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:28px}.fgrid h4{font:700 12px "Share Tech Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#e9c46a;margin:0 0 12px}.fgrid a{display:block;color:#cdd7f2;text-decoration:none;padding:4px 0;font-size:14px}.fgrid a:hover{color:#fff;text-decoration:underline}
+.flogo{display:flex;align-items:center;gap:10px;font-size:17px;color:#fff;margin-bottom:8px}.flogo .lg{width:32px;height:32px;border-radius:9px;background:var(--mag);display:grid;place-items:center;font-weight:900}.fbrand p{font-size:13px;color:#9fb0db;margin:6px 0}.fcred b{color:#fff}.fcred span{font-size:11.5px;font-style:italic;opacity:.85}
+.fbot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #ffffff1a;margin-top:30px;padding-top:14px;font-size:12px;color:#7f8fb8}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
+.ghl{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:inherit}.ghl:hover{background:#ffffff14}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;padding:10px max(3vw,14px);background:var(--navy);color:#fff;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Red Hat Display";color:#fff;text-decoration:none}
+.brand i{width:30px;height:30px;border-radius:8px;background:var(--mag);display:grid;place-items:center;font-style:normal}
+.top nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.top nav a{color:#d6def5;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600}
+.top nav a:hover,.top nav a.on{background:#ffffff1a;color:#fff}
+</style>
+<header class="top"><a class="brand" href="#home"><i>∿</i>CommLab Virtual Bench</a>
+<nav><a href="#home" data-nav="home">Home</a><a href="#experiments" data-nav="experiments">Experiments</a><a href="#bench" data-nav="bench">Bench</a><a href="#kits" data-nav="kits">Kits</a><a href="#verify" data-nav="verify">Accuracy</a><a class="ghl ext" data-repo="" href="#" title="Source on GitHub" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><button id="sfxBtn" class="sfxb" aria-label="Sounds">🔊</button></nav></header>
+
+<main id="v-home">
+<style>
+.hero{background:radial-gradient(1100px 520px at 50% -10%,#1c3d8f 0%,transparent 62%),var(--navy);color:#fff;position:relative;overflow:hidden}
+.dua{font-family:Amiri,serif;font-size:clamp(22px,2.6vw,36px);line-height:1.6;text-align:center;direction:rtl;margin:0 auto;color:#fff;max-width:1100px}
+.dua-en{text-align:center;color:#b9c6ea;font-size:14px;margin:2px auto 18px;max-width:720px;font-style:italic}
+.by{display:flex;align-items:center;justify-content:center;gap:12px;color:#9fb0db;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+.by i{height:1px;width:60px;background:linear-gradient(90deg,transparent,#e0115f)}.by i:last-child{transform:scaleX(-1)}
+.sigwrap{position:relative;height:clamp(92px,11vw,150px);margin:0 auto;max-width:900px}@media(max-width:560px){.sigwrap{height:120px}}
+.sigwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.sigcap{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;color:#cdd7f2;font-size:13px;margin-top:2px}
+.sigcap span{font-family:"Share Tech Mono",monospace;background:#ffffff10;border:1px solid #ffffff22;border-radius:999px;padding:3px 10px}
+.sup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:980px;margin:28px auto 0}
+.chan{background:#0a1430;border:1px solid #2b4285;border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;box-shadow:0 20px 50px #0006}
+.chan .tag{grid-row:span 2;width:54px;height:54px;border-radius:12px;display:grid;place-items:center;font:700 13px "Share Tech Mono",monospace}
+.chan small{color:#9fb0db;font-size:12px}.chan b{font:800 clamp(18px,2vw,23px)/1.15 "Red Hat Display";color:#fff}
+.chan canvas{grid-column:1/-1;width:100%;height:54px;margin-top:8px;border-radius:8px;background:#0e1d47}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:40px;padding-top:32px;border-top:1px solid #ffffff1c}
+.hero h1{font-size:clamp(30px,3.8vw,46px);font-weight:900}
+.hero p.lead{color:#cdd7f2;font-size:17px;max-width:50ch;margin:14px 0 22px}
+.hero .btn{border-color:#ffffff33;background:#ffffff12;color:#fff}.hero .btn.pri{background:var(--mag);border-color:var(--mag)}
+.facts{display:flex;gap:26px;flex-wrap:wrap;color:#cdd7f2;font-size:14px}.facts b{display:block;font:900 30px "Red Hat Display";color:#fff}
+@media(max-width:760px){.sup,.hgrid{grid-template-columns:1fr}}
+</style>
+<section class="hero band" id="home">
+ <div class="wrap">
+  <div class="orn" aria-hidden="true"><i></i><svg viewBox="0 0 60 20" width="60" height="20"><path d="M30 1 L35 10 L30 19 L25 10Z M0 10 H22 M38 10 H60" stroke="#e9c46a" fill="none" stroke-width="1.2"/><circle cx="30" cy="10" r="2" fill="#e9c46a"/></svg><i></i></div>
+  <p class="dua">اللَّهُمَّ لا سَهْلَ إلا ما جَعَلْتَهُ سَهْلاً، وأنتَ تَجْعَلُ الحَزْنَ إذا شِئْتَ سَهْلاً</p>
+  <p class="dua-en">“O Allah, nothing is easy except what You make easy, and You make the difficult, if You will, easy.”</p>
+  <div class="orn sm" aria-hidden="true"><i></i><svg viewBox="0 0 24 12" width="24" height="12"><path d="M12 1 L16 6 L12 11 L8 6Z" stroke="#e9c46a" fill="none"/></svg><i></i></div>
+  <p class="by"><i></i>designed &amp; built by<i></i></p>
+  <div class="sigwrap" role="img" aria-label="Ahmad Qatu — the name drawn by a modulated signal"><canvas id="sig"></canvas></div>
+  <div class="sigcap"><span>s(t) = A<sub>c</sub>[1 + μ·m(t)] cos 2πf<sub>c</sub>t</span><span>ENEE4113 · Communication Lab · Birzeit University</span></div>
+  <div class="sup">
+   <div class="chan"><span class="tag" style="background:#d7263d22;color:#ff8a9a;border:1px solid #d7263d">UA1</span><small>Under the supervision of</small><b>Dr. Ashraf Al-Rimawi</b><canvas id="chA"></canvas></div>
+   <div class="chan"><span class="tag" style="background:#1f5fd122;color:#8fb3ff;border:1px solid #1f5fd1">UB1</span><small>Under the supervision of</small><b>Dr. Rawan Sobh</b><canvas id="chB"></canvas></div>
+  </div>
+  <p class="collab"><span>in collaboration with</span> student <b>Mahmoud Ghanem</b></p>
+  <div class="hgrid">
+   <div>
+    <p class="kicker">ENEE4113 · Virtual Communication Laboratory</p>
+    <h1>The Communication Lab, <span class="grad">wired up on your screen</span></h1>
+    <p class="lead">Patch the Leybold kits exactly like in the lab — jumpers, stacked plugs, power rails and earth — then open CASSY Lab and see the waveform and spectrum you should get before you walk into the session.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="#exp-1">Start with Experiment 1</a><a class="btn" href="#experiments">All experiments</a></div>
+   </div>
+   <div class="facts"><span><b data-n="11">11</b>experiments</span><span><b data-n="14">14</b>working kit panels</span><span><b data-n="70" data-s="+">70+</b>guided steps</span><span><b data-n="108">108</b>manual questions answered</span><span><b data-n="21">21</b>tables measured live</span><span><b data-n="353">353</b>screens verified</span></div>
+  </div>
+ </div>
+</section>
+<div class="ticker" aria-hidden="true"><div class="tk">
+ <span>s(t) = A<sub>c</sub>[1 + μ m(t)] cos ω<sub>c</sub>t</span><span>μ = (A<sub>max</sub> − A<sub>min</sub>)/(A<sub>max</sub> + A<sub>min</sub>)</span><span>η = μ²/(2 + μ²)</span><span>β = Δf / f<sub>m</sub> = k<sub>f</sub>A<sub>m</sub>/f<sub>m</sub></span><span>B<sub>T</sub> ≈ 2(Δf + f<sub>m</sub>)</span><span>J<sub>0</sub>(2.405) = 0</span><span>f<sub>s</sub> ≥ 2W</span><span>Δ = 2V<sub>max</sub>/2<sup>n</sup></span><span>SQNR ≈ 6.02n + 1.76 dB</span><span>A<sub>max</sub> = δf<sub>CL</sub>/2πf</span><span>γ<sub>DSB</sub> = 2 · γ<sub>SSB</sub> = 1</span><span>sinc envelope zeros at k/τ</span>
+ <span>s(t) = A<sub>c</sub>[1 + μ m(t)] cos ω<sub>c</sub>t</span><span>μ = (A<sub>max</sub> − A<sub>min</sub>)/(A<sub>max</sub> + A<sub>min</sub>)</span><span>η = μ²/(2 + μ²)</span><span>β = Δf / f<sub>m</sub> = k<sub>f</sub>A<sub>m</sub>/f<sub>m</sub></span><span>B<sub>T</sub> ≈ 2(Δf + f<sub>m</sub>)</span><span>J<sub>0</sub>(2.405) = 0</span><span>f<sub>s</sub> ≥ 2W</span><span>Δ = 2V<sub>max</sub>/2<sup>n</sup></span><span>SQNR ≈ 6.02n + 1.76 dB</span><span>A<sub>max</sub> = δf<sub>CL</sub>/2πf</span><span>γ<sub>DSB</sub> = 2 · γ<sub>SSB</sub> = 1</span><span>sinc envelope zeros at k/τ</span>
+</div></div>
+
+<style>
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sec-h h2{font-size:clamp(28px,3.2vw,40px)}.sec-h p{color:var(--mute);max-width:56ch;margin:6px 0 0}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ecard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.ecard:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0b1f4b1f}
+.ecard .no{font:900 42px "Red Hat Display";color:var(--mag);line-height:1}
+.ecard h3{font-size:19px}.ecard .kit{color:var(--mute);font-size:14px}
+.ecard .go{margin-top:auto;font-weight:700;color:var(--mag);font-size:14px}
+.ecard.free{background:var(--navy);color:#fff;border-color:var(--navy)}.ecard.free .kit{color:#b9c6ea}
+</style>
+<section class="band" id="experiments"><div class="wrap">
+ <div class="sec-h"><div><h2>Experiments</h2><p>Each one follows the manual step by step: wiring, generator settings, CASSY settings, what the screen should show, and model answers.</p></div></div>
+ <div class="egrid" id="egrid"></div>
+</div></section>
+
+<style>
+.kits{background:var(--navy);color:#fff}
+.kits .sec-h p{color:#b9c6ea}
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.gal figure{flex:0 0 clamp(240px,28vw,320px);margin:0;scroll-snap-align:start;background:#0f2560;border-radius:14px;overflow:hidden;border:1px solid #2b4285}
+.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#0a1430}
+.gal figcaption{padding:12px 14px;font-size:14px;color:#cdd7f2}.gal figcaption b{display:block;color:#fff;font-size:15px}
+.galnav{display:flex;gap:8px}.galnav .btn{background:#ffffff12;border-color:#ffffff33;color:#fff;width:44px;justify-content:center;padding:0}
+</style>
+<section class="band kits" id="kits"><div class="wrap">
+ <div class="sec-h"><div><h2>The real kits</h2><p>Photos from the lab bench. Every panel on the virtual rack is redrawn from these, with the same sockets, knobs and switches.</p></div><div class="galnav"><button class="btn" id="gprev" aria-label="Previous photo">‹</button><button class="btn" id="gnext" aria-label="Next photo">›</button></div></div>
+ <div class="gal" id="gal" tabindex="0"></div>
+</div></section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.how div{border-top:4px solid var(--mag);padding-top:14px}.how h3{font-size:20px;margin-bottom:6px}.how p{margin:0;color:var(--mute)}
+@media(max-width:760px){.how{grid-template-columns:1fr}}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<section class="band" id="verify"><div class="wrap">
+ <div class="sec-h"><div><h2>Accuracy report</h2><p>Every number below was read off the simulated CASSY screen by an automatic test that wires each step, runs it and compares the result with the textbook formula. Use it as a reference when you check your own lab readings.</p></div></div>
+ <div class="vstats" id="vStats"></div>
+ <div class="vgrid" id="vGrid"></div>
+ <p class="vnote">In the real lab, expect your readings to differ by about 5–10 % because of component tolerances, knob settings and cable losses. A reading that is off by much more than that usually means a wiring mistake: check the earth (0 V) on every panel and on the CASSY inputs first.</p>
+</div></section>
+<section class="band"><div class="wrap">
+ <div class="sec-h"><div><h2>How the bench works</h2></div></div>
+ <div class="how">
+  <div><h3>Patch</h3><p>Drag from one socket to another to plug a wire (or tap one socket, then the other). Plugs stack like real banana plugs: drag from a plug that is already in a socket to put a second one on top. Switch to Jumper for the short black bridges between neighbouring sockets, bridge the +15 V / 0 V / −15 V rails so every panel gets power, and earth CASSY: a black wire from the 0 V rail to COM ⏚.</p></div>
+  <div><h3>Set</h3><p>Turn the knobs on the panels or use the inspector. “Set kit” applies the manual’s settings; variant chips switch frequency, amplitude, mode and probe points in one tap.</p></div>
+  <div><h3>Measure, listen &amp; compete</h3><p>CASSY Lab shows Standard, FFT, XY and Meter views with an error trace like QNoise.labx. Press Listen to hear the signal on a probe. “Check my setup” marks every missing wire; Challenge unplugs everything and times you wiring the step yourself.</p></div>
+ </div>
+ <p style="color:var(--mute);font-size:14px;margin-top:22px">Values such as k = 0.25 V⁻¹, k<sub>f</sub> = 200 Hz/V, k<sub>p</sub> = 100°/V and the comparator thresholds are the simulator’s own models chosen to behave like the kits; your lab readings may differ a little.</p>
+</div></section>
+<section class="band" id="news"><div class="wrap">
+ <div class="sec-h"><div><h2>What’s new</h2><p>The bench keeps improving. Found something wrong or have an idea? <a class="ext" data-repo="issues/new/choose" href="#">Tell us on GitHub</a>.</p></div></div>
+ <ol class="news">
+  <li><time>11 Dec 2026</time><div><b>Public release</b> — open source on GitHub, report-a-problem links on every page, What’s new.</div></li>
+  <li><time>10 Dec 2026</time><div><b>CASSY Lab 2 tools</b> — markers, measure difference, zoom, undo/redo, per-channel shift &amp; scale, value table, true-sampling look, continuous measurement with trigger.</div></li>
+  <li><time>10 Dec 2026</time><div><b>Lab sheets</b> — every question of the manual answered; 21 tables filled live from the bench; live probe on every socket; sounds.</div></li>
+  <li><time>9 Dec 2026</time><div><b>Experiments 3 and 8</b> — noise &amp; SNR, PCM with TDM, quantization noise, DPCM. Accuracy report against theory.</div></li>
+ </ol>
+</div></section>
+<footer class="foot">
+ <div class="wrap fgrid">
+  <div class="fbrand"><div class="flogo"><span class="lg">∿</span><b>CommLab Virtual Bench</b></div><p>ENEE4113 Communication Laboratory<br>Electrical &amp; Computer Engineering · Birzeit University</p>
+   <p class="fcred">Designed &amp; built by <b>Ahmad Qatu</b><br>Supervised by Dr. Ashraf Al-Rimawi &amp; Dr. Rawan Sobh<br><span>in collaboration with Mahmoud Ghanem</span></p></div>
+  <div><h4>Lab</h4><a href="#experiments">Experiments</a><a href="#exp-1">Start with Exp 1</a><a href="#free">Free wiring</a><a href="#kits">The kits</a><a href="#verify">Accuracy report</a></div>
+  <div><h4>Project</h4><a class="ext" data-repo="" href="#">Source on GitHub</a><a class="ext" data-repo="issues/new/choose" href="#">Report a problem</a><a class="ext" data-repo="discussions" href="#">Questions &amp; ideas</a><a href="#news">What’s new</a><a class="ext" data-repo="blob/main/LICENSE" href="#">License (MIT)</a></div>
+  <div><h4>Share</h4><a href="#" id="shWa">Send to classmates on WhatsApp</a><a href="#" id="shCopy">Copy the link</a><a class="ext" data-repo="archive/refs/heads/main.zip" href="#">Download for offline use</a></div>
+ </div>
+ <div class="wrap fbot"><span>© 2026 Ahmad Qatu · Leybold® panels redrawn for study · the simulation runs entirely in your browser — nothing is uploaded.</span><span>Not an official university or Leybold product.</span></div>
+</footer>
+</main>
+
+<main id="v-bench" hidden>
+<style>
+#v-bench{display:grid;grid-template-columns:380px minmax(0,1fr);min-height:calc(100vh - 64px)}
+.guide{border-inline-end:1px solid var(--line);background:var(--card);overflow:auto;max-height:calc(100vh - 64px);position:sticky;top:64px}
+.ghead{padding:16px 18px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.ghead select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+.ghead h2{font-size:22px}.ghead .kit{color:var(--mute);font-size:14px}
+details.th{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}details.th summary{cursor:pointer;font-weight:700;min-height:28px}
+.fx{display:grid;gap:8px;margin-top:10px}
+.fc{background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--mag);border-radius:10px;padding:9px 12px}
+.fl{font-size:12px;font-weight:700;color:var(--mute);margin-bottom:3px}
+.ff{font:18px/1.65 "STIX Two Text","Cambria Math",Georgia,serif;color:var(--ink);overflow-x:auto;white-space:nowrap}.ff i{font-style:italic}.ff sub,.ff sup{font-size:.68em}
+.fn{font-size:12px;color:var(--mute);margin-top:2px}.fnote{margin:10px 2px 0;font-size:12.5px;color:var(--mute)}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px 1px}.frac>span:last-child{padding:1px 3px 0}
+.steps{list-style:none;margin:0;padding:8px}.steps li button{width:100%;text-align:start;background:none;border:0;padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:start;min-height:44px}
+.steps li button:hover{background:var(--bg)}.steps li button.on{background:#e0115f14;outline:1px solid #e0115f55}
+.steps .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px;font-weight:700}.steps button.on .n{background:var(--mag);color:#fff}
+.free-pick{display:flex;flex-wrap:wrap;gap:6px}.free-pick label{font-size:13px;display:flex;gap:4px;align-items:center;background:var(--bg);padding:4px 8px;border-radius:8px}
+.bmain{display:flex;flex-direction:column;min-width:0}
+.tbar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
+.tbar .btn{min-height:38px;padding:0 12px;font-size:14px}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}.swatch.on{box-shadow:0 0 0 3px var(--mag)}
+.rackwrap{overflow:auto;background:linear-gradient(#cfd5dd,#b9c0ca);border-bottom:1px solid var(--line);touch-action:none;position:relative}
+.rackwrap svg{display:block;user-select:none}
+ #wires:hover .wire{opacity:.35;transition:opacity .15s}#wires .wire:hover{opacity:1}.sock.gnd .o{fill:#14532d}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0;flex:1}
+@media(max-width:1180px){#v-bench{grid-template-columns:1fr}.guide{position:static;max-height:none;border-inline-end:0;border-bottom:1px solid var(--line)}.lower{grid-template-columns:1fr}}
+</style>
+<aside class="guide" id="guide"></aside>
+<section class="bmain">
+ <div class="tbar">
+  <span class="seg" id="tool" role="group" aria-label="Connector type"><button data-v="wire" class="on">Wire</button><button data-v="jumper">Jumper</button></span>
+  <button class="btn" id="bRails">Bridge power rails</button>
+  <span style="font-weight:700;font-size:14px">Wire colour</span><span id="swatches" style="display:flex;gap:6px"></span>
+  <span style="flex:1"></span>
+  <button class="btn" id="bZoomOut" aria-label="Zoom out">−</button><button class="btn" id="bZoomFit">Fit</button><button class="btn" id="bZoomIn" aria-label="Zoom in">+</button>
+  <button class="btn" id="bDelWire" disabled>Remove wire</button><button class="btn" id="bUndo">Undo</button><button class="btn" id="bClear">Unplug all</button>
+ </div>
+ <div class="rackwrap" id="rackwrap"><svg id="rack" xmlns="http://www.w3.org/2000/svg"></svg><div id="tip" class="tip" hidden></div></div>
+ <style>
+ .tip{position:absolute;pointer-events:none;background:#0b1f4b;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:5}
+ .sock{cursor:crosshair}.sock .o{fill:#1b1b1b;stroke:#000}.sock .i{fill:#4a4a4a}.sock:hover .o,.sock.tgt .o{fill:#e0115f}.plug{cursor:crosshair}.plug:hover circle:first-child{stroke:#e0115f;stroke-width:3}.sock.pend .o{fill:#f59e0b}
+ .sock .lab{font:600 9px "Red Hat Text";fill:#222}
+ .st{text-anchor:middle;fill:#222;font-family:"Red Hat Text"}
+ .wire{cursor:pointer}.wire path.hit{stroke:transparent;stroke-width:16;fill:none}.wire.sel path.w{stroke-dasharray:8 5}
+ .ctl{cursor:pointer}.knob{cursor:ns-resize}.panel.sel>rect.face{stroke:#e0115f;stroke-width:4}
+ </style>
+ <div class="lower">
+  <style>
+  .cassy{display:flex;flex-direction:column;border-inline-end:1px solid var(--line);background:var(--card)}
+  .cwin{display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(#2c3e66,#1c2b4d);color:#fff;font-size:13px}
+  .cwin b{font-family:"Red Hat Display"}
+  .ctools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
+  .ctools label{display:flex;gap:4px;align-items:center}.ctools .cnum{width:74px;min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 6px;font:13px "Share Tech Mono",monospace;color:inherit}.ctools .cnum:focus{outline:2px solid var(--ub)}.ctools select{min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 6px;font-size:13px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:var(--bg);padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600}.seg button.on{background:var(--navy);color:#fff}
+  .run{background:#16a34a;color:#fff;border:0;border-radius:9px;padding:7px 14px;font-weight:700;cursor:pointer}.run.stop{background:#dc2626}
+  .cfig{position:relative;height:clamp(280px,38vh,440px);background:#fbfcfd}
+  .cfig canvas{position:absolute;inset:0;width:100%;height:100%}
+  .cread{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);font-size:13px}
+  .cread div{background:var(--card);padding:8px 12px}.cread b{font-family:"Share Tech Mono",monospace;font-size:15px}
+  .cnote{font-size:12px;color:var(--mute);padding:6px 12px}
+  </style>
+  <section class="cassy" aria-label="CASSY Lab">
+   <div class="cwin"><b>CASSY Lab 2</b><span id="cTitle" style="opacity:.8"></span><span style="flex:1"></span><span class="clive" id="cLive">● measuring</span><span style="opacity:.7">F9 start/stop</span></div>
+   <div class="ctools">
+    <button class="run" id="cRun">■ Stop</button>
+    <span class="seg" id="cMode"><button data-v="time">Standard</button><button data-v="fft">FFT</button><button data-v="xy">XY</button><button data-v="meter">Meter</button></span>
+    <label title="Type any value (multiples of 2.5 µs) or pick a preset">Interval <input class="cnum" id="cDt" type="number" min="2.5" step="2.5" list="lDt"> µs</label>
+    <label title="Type any value or pick a preset">Meas. time <input class="cnum" id="cT" type="number" min="0.05" max="1000" step="any" list="lT"> ms</label>
+    <datalist id="lDt"></datalist><datalist id="lT"></datalist>
+    <label id="cTrigL" title="Trigger on a rising edge of U_A1 through 0 V: a still picture. Off = free-running, the picture drifts like in the lab"><input type="checkbox" id="cTrig"> Trigger U<sub>A1</sub> ↑</label>
+    <label><input type="checkbox" id="cA" checked> <span style="color:var(--ua);font-weight:700">UA1</span></label>
+    <label><input type="checkbox" id="cB" checked> <span style="color:var(--ub);font-weight:700">UB1</span></label>
+    <label id="cDL"><input type="checkbox" id="cD"> <span style="color:#16a34a;font-weight:700">UA1−UB1</span></label>
+    <label id="cFL">f range <input class="cnum" id="cF0" type="number" min="0" max="199" step="any" style="width:62px">–<input class="cnum" id="cF1" type="number" min="0.1" max="200" step="any" style="width:62px"> kHz <select id="cF" title="Presets"><option value="">presets</option></select></label>
+    <label id="cDbL" title="Logarithmic amplitude axis — weak lines become visible"><input type="checkbox" id="cDb"> dB</label>
+    <button class="btn" id="cSnap" style="min-height:34px;font-size:13px">Take picture</button><button class="btn" id="cListen" style="min-height:34px;font-size:13px" title="Hear the signal on UB1 (or UA1) for 4 seconds">Listen</button>
+   </div>
+   <div class="ctools ev">
+    <span class="seg evt" id="evTools" title="CASSY Lab diagram tools (right-click the diagram for the full menu)"><button data-t="coord" title="Display Coordinates (Alt+C)">⌖ Coordinates</button><button data-t="text" title="Set Marker → Text (Alt+T)">T Text</button><button data-t="vline" title="Set Marker → Vertical Line (Alt+V)">│ Vertical</button><button data-t="hline" title="Set Marker → Horizontal Line (Alt+H)">— Horizontal</button><button data-t="diff" title="Set Marker → Measure Difference (Alt+D)">↔ Difference</button><button data-t="zoom" title="Zoom: drag a rectangle (Alt+Z)">⊕ Zoom</button><button data-t="shift" title="Drag a trace up/down to shift it (Alt+S)">↕ Shift trace</button></span>
+    <button class="btn evb" id="evZoomOff" title="Zoom Off (Alt+O)">Zoom off</button><button class="btn evb" id="evUndo" title="Undo (Ctrl+Z)">↶ Undo</button><button class="btn evb" id="evRedo" title="Redo (Ctrl+Y)">↷ Redo</button><button class="btn evb" id="evClear" title="Delete All Evaluations">Clear</button>
+    <span class="chtr"><b style="color:var(--ua)">UA1</b> × <input class="cnum sm" id="trAg" type="number" step="0.1" value="1" title="UA1 display scale"> ↕ <input class="cnum sm" id="trAo" type="number" step="0.1" value="0" title="UA1 display shift (V)"> V</span>
+    <span class="chtr"><b style="color:var(--ub)">UB1</b> × <input class="cnum sm" id="trBg" type="number" step="0.1" value="1" title="UB1 display scale"> ↕ <input class="cnum sm" id="trBo" type="number" step="0.1" value="0" title="UB1 display shift (V)"> V</span>
+    <label title="Select Value Display">Show <select id="evDisp"><option value="lines">lines</option><option value="pts">points</option><option value="both">lines + points</option></select></label>
+    <label title="Diagram look">Look <select id="evStyle"><option value="cassy">CASSY Lab</option><option value="modern">Modern</option></select></label>
+    <button class="btn evb" id="evTab" title="Measured-value table (like CASSY Lab’s table)">Table</button>
+   </div>
+   <div class="cfig"><canvas id="scope"></canvas><div class="cmenu" id="cMenu" hidden></div><input id="evText" class="evtext" hidden placeholder="Text — Enter to place"></div>
+   <div class="cstat" id="cStat"></div>
+   <div class="ctab" id="cTab" hidden></div>
+   <div class="cread" id="cRead"></div>
+   <div class="cnote" id="cNote"></div>
+  </section>
+  <style>
+  .insp{background:var(--card);padding:14px;display:flex;flex-direction:column;gap:12px}
+  .insp h3{font-size:18px}.insp .no{color:var(--mute);font-size:13px}
+  .insp label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+  .insp input[type=number],.insp select{min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+  .insp img{width:100%;border-radius:10px;max-height:240px;object-fit:cover}
+  .tog{display:flex;gap:6px}.tog.bits{flex-wrap:wrap}.tog.bits button{flex:1 0 34px;min-height:36px;font-size:12px}.tog button{flex:1;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}.tog button.on{background:var(--mag);color:#fff;border-color:var(--mag)}
+  </style>
+  <aside class="insp" id="insp"></aside>
+ </div>
+ <style>
+ .shots{padding:14px;border-top:1px solid var(--line);background:var(--card)}.shots h3{font-size:16px;margin-bottom:8px}
+ .shotrow{display:flex;gap:10px;overflow-x:auto}.shotrow figure{margin:0;flex:0 0 220px;font-size:12px;color:var(--mute)}.shotrow img{width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in}
+ dialog{border:0;border-radius:14px;padding:16px;max-width:min(1000px,94vw);background:var(--card);color:var(--ink)}dialog img{max-width:100%}dialog::backdrop{background:#0b1f4bcc}
+ </style>
+ <section class="shots" id="shots" hidden><h3>Pictures for your report <span style="font-weight:400;color:var(--mute);font-size:13px">— open one and use right-click / long-press → Save image</span></h3><div class="shotrow" id="shotrow"></div></section>
+</section>
+</main>
+<dialog id="dlg"><img id="dlgImg" alt="CASSY Lab picture"><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="dlgCopy">Copy image</button><button class="btn" id="dlgClose">Close</button></div></dialog>
+
+<style>
+.gbody{padding:14px 18px;display:grid;gap:14px}
+.scard{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;background:var(--card)}
+.scard h3{font-size:18px}.scard p{margin:0;font-size:15px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts .btn{min-height:40px;font-size:14px;padding:0 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}.chip:hover{border-color:var(--mag)}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.xt{width:100%;border-collapse:collapse;font-size:14px}.xt th{text-align:start;font-weight:600;color:var(--mute);padding:5px 8px 5px 0;vertical-align:top;width:44%}.xt td{padding:5px 0}
+.exp{background:#0b1f4b0d;border-radius:12px;padding:10px 12px}.exp h4{margin:0 0 4px;font-size:13px;color:var(--mag)}
+.chk{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:4px}.chk li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:8px;vertical-align:1px}
+.chk .ok::before{background:var(--ok)}.chk .bad::before{background:var(--bad)}.chk .warn::before{background:var(--warn)}
+b.ok{color:var(--ok)}b.bad{color:var(--bad)}
+.qa details{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.qa summary{cursor:pointer;font-weight:600}.qa p{margin:6px 0 0;color:var(--mute)}
+.wl{font-size:13px;color:var(--mute);margin:0;padding-inline-start:18px}
+.snav{display:flex;justify-content:space-between;gap:8px}
+.chal{background:#0b1f4b;color:#fff;border-radius:12px;padding:12px;display:grid;gap:8px;font-size:14px}.chal #chalT{font:700 26px "Share Tech Mono",monospace;color:#ff8ab4}.chal .btn{background:#ffffff14;border-color:#ffffff33;color:#fff}.chal .btn.pri{background:var(--mag);border-color:var(--mag)}
+.chalres{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.chalres .big{font:900 30px "Red Hat Display";color:var(--bad)}.chalres.ok .big{color:var(--ok)}
+#cListen.on{background:var(--mag);color:#fff;border-color:var(--mag)}
+.pwr{background:#dc262612;border:1px solid #dc262655;border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:8px}.pwr .btn{min-height:38px;font-size:14px;justify-self:start}
+</style>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
