@@ -89,6 +89,23 @@ button,select,input{font:inherit;color:inherit}
 @media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
 .ghl{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:inherit}.ghl:hover{background:#ffffff14}
 [hidden]{display:none!important}
+/* ---- sign-in gate & owner list ---- */
+.gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% 0%,#1c3d8fcc,transparent 70%),#070f26e6;backdrop-filter:blur(8px)}
+html.gated body{overflow:hidden}
+.gcard{width:min(440px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:28px 26px 20px;display:grid;gap:12px;box-shadow:0 30px 80px #0008;text-align:center;position:relative;isolation:isolate}
+.gcard::before{content:"";position:absolute;inset:-1px;border-radius:21px;padding:1px;background:conic-gradient(from var(--a,0deg),#e0115f,#2f6bff,#38f9a0,#e9c46a,#e0115f);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 7s linear infinite;z-index:-1}
+.glogo{width:52px;height:52px;margin:0 auto;border-radius:14px;background:var(--mag);color:#fff;display:grid;place-items:center;font:900 26px "Red Hat Display"}
+.gcard h2{margin:0;font:800 24px "Red Hat Display"}.gcard p{margin:0;color:var(--mute)}
+.gcard input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px;text-align:center}.gcard input:focus{outline:2px solid var(--mag);border-color:transparent}
+.gcard .btn{justify-content:center;min-height:48px;font-size:16px}.btn.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+.gcard small{color:var(--mute);font-size:12px;line-height:1.5}.gerr{color:var(--bad);font-size:13px;min-height:1px}.gback{color:var(--mute);font-size:13px}
+.meline{font-size:12px;color:#9fb0db;margin-top:10px}.meline b{color:#fff;font-weight:600}.meline a{display:inline!important;color:#e9c46a!important;padding:0!important}
+.adm{position:fixed;inset:0;z-index:210;overflow:auto;padding:4vh 16px;background:#070f26ee;backdrop-filter:blur(6px)}
+.acard{max-width:980px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px}
+.ahead{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}.ahead h2{margin:0;font:800 24px "Red Hat Display"}.amute{color:var(--mute);font-size:13px}.aclose{margin-left:auto;color:var(--mute);text-decoration:none;font-size:20px}
+.astats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}.astats div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}.astats b{display:block;font:700 28px "Share Tech Mono",monospace}.astats span{color:var(--mute);font-size:13px}
+.atools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.atools input{flex:1;min-width:180px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}.atools .btn{min-height:40px}
+.atab{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px}.atab table{width:100%;border-collapse:collapse;font-size:14px}.atab th{position:sticky;top:0;background:var(--bg);text-align:left;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.atab th,.atab td{padding:8px 12px;border-bottom:1px solid var(--line)}.atab td:first-child,.atab td:nth-child(5){font-family:"Share Tech Mono",monospace}
 /* ---- dark screen fixes ---- */
 :root[data-theme=dark] .sa{background:#14244d;color:#dbe3f6}
 :root[data-theme=dark] .stab th{background:#17295a;color:#c9d3ee}
@@ -253,7 +270,7 @@ footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1p
 <section class="band" id="news"><div class="wrap">
  <div class="sec-h"><div><h2>What’s new</h2><p>The bench keeps improving. Found something wrong or have an idea? <a class="ext" data-repo="issues/new/choose" href="#">Tell us on GitHub</a>.</p></div></div>
  <ol class="news">
-  <li><time>11 Dec 2026</time><div><b>Public release</b> — open source on GitHub, report-a-problem links on every page, What’s new, and a light / dark screen switch (☀ / ☾ in the top bar).</div></li>
+  <li><time>11 Dec 2026</time><div><b>Public release</b> — open source on GitHub, report-a-problem links on every page, What’s new, a light / dark screen switch (☀ / ☾ in the top bar), and a one-time email entry before the bench opens.</div></li>
   <li><time>10 Dec 2026</time><div><b>CASSY Lab 2 tools</b> — markers, measure difference, zoom, undo/redo, per-channel shift &amp; scale, value table, true-sampling look, continuous measurement with trigger.</div></li>
   <li><time>10 Dec 2026</time><div><b>Lab sheets</b> — every question of the manual answered; 21 tables filled live from the bench; live probe on every socket; sounds.</div></li>
   <li><time>9 Dec 2026</time><div><b>Experiments 3 and 8</b> — noise &amp; SNR, PCM with TDM, quantization noise, DPCM. Accuracy report against theory.</div></li>
@@ -262,12 +279,12 @@ footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1p
 <footer class="foot">
  <div class="wrap fgrid">
   <div class="fbrand"><div class="flogo"><span class="lg">∿</span><b>CommLab Virtual Bench</b></div><p>ENEE4113 Communication Laboratory<br>Electrical &amp; Computer Engineering · Birzeit University</p>
-   <p class="fcred">Designed &amp; built by <b>Ahmad Qatu</b><br>Supervised by Dr. Ashraf Al-Rimawi &amp; Dr. Rawan Sobh<br><span>in collaboration with Mahmoud Ghanem</span></p></div>
+   <p class="fcred">Designed &amp; built by <b>Ahmad Qatu</b><br>Supervised by Dr. Ashraf Al-Rimawi &amp; Dr. Rawan Sobh<br><span>in collaboration with Mahmoud Ghanem</span></p><p class="meline" id="meLine"></p></div>
   <div><h4>Lab</h4><a href="#experiments">Experiments</a><a href="#exp-1">Start with Exp 1</a><a href="#free">Free wiring</a><a href="#kits">The kits</a><a href="#verify">Accuracy report</a></div>
   <div><h4>Project</h4><a class="ext" data-repo="" href="#">Source on GitHub</a><a class="ext" data-repo="issues/new/choose" href="#">Report a problem</a><a class="ext" data-repo="discussions" href="#">Questions &amp; ideas</a><a href="#news">What’s new</a><a class="ext" data-repo="blob/main/LICENSE" href="#">License (MIT)</a></div>
   <div><h4>Share</h4><a href="#" id="shWa">Send to classmates on WhatsApp</a><a href="#" id="shCopy">Copy the link</a><a class="ext" data-repo="archive/refs/heads/main.zip" href="#">Download for offline use</a></div>
  </div>
- <div class="wrap fbot"><span>© 2026 Ahmad Qatu · Leybold® panels redrawn for study · the simulation runs entirely in your browser — nothing is uploaded.</span><span>Not an official university or Leybold product.</span></div>
+ <div class="wrap fbot"><span>© 2026 Ahmad Qatu · Leybold® panels redrawn for study · the simulation runs entirely in your browser; only your sign-in email is recorded, for the author.</span><span>Not an official university or Leybold product.</span></div>
 </footer>
 </main>
 

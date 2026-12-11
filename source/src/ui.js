@@ -768,11 +768,70 @@ function heroAnim() {
   requestAnimationFrame(loop);
 }
 
+/* ---------- sign-in (email) + owner-only list ---------- */
+const FBCFG = { apiKey: '__FB_KEY__', authDomain: 'commlab-virtual-bench.firebaseapp.com', projectId: 'commlab-virtual-bench', appId: '1:220229237461:web:ce3a7519cbb9eadc52405c' };
+const OWNER = 'ahmadqatu18@gmail.com', FBV = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const EMRE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+let FBP = null;
+function fb() { if (!FBP) FBP = (async () => { const [A, F, U] = await Promise.all([import(FBV + 'firebase-app.js'), import(FBV + 'firebase-firestore.js'), import(FBV + 'firebase-auth.js')]); const app = A.initializeApp(FBCFG); return { F, U, db: F.getFirestore(app), auth: U.getAuth(app) }; })(); return FBP; }
+const myEmail = () => { try { return localStorage.getItem('commlab:email') || ''; } catch (e) { return ''; } };
+async function logSignIn(email, page) {
+  try { if (sessionStorage.getItem('commlab:logged') === email) return; } catch (e) {}
+  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname)) return;
+  try { const { F, db } = await fb(); await F.addDoc(F.collection(db, 'logins'), { email, at: F.serverTimestamp(), page: String(page || '').slice(0, 40) }); try { sessionStorage.setItem('commlab:logged', email); } catch (e) {} } catch (e) { console.warn('sign-in log failed', e); }
+}
+function showGate(page) {
+  if ($('#gate')) return;
+  const d = document.createElement('div'); d.id = 'gate'; d.className = 'gate';
+  d.innerHTML = `<form class="gcard" novalidate><div class="glogo">∿</div><h2>Welcome to the bench</h2><p>Enter your email to open the experiments.</p>
+    <input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@student.birzeit.edu" required>
+    <div class="gerr" id="gErr"></div><button class="btn pri" type="submit">Open the bench ›</button>
+    <small>Your Gmail or university email both work — no password. Only the site author (Ahmad Qatu) can see who signed in; it is never shown to other students.</small>
+    <a href="#home" class="gback">‹ Back to home</a></form>`;
+  document.body.appendChild(d); document.documentElement.classList.add('gated');
+  const inp = d.querySelector('#gEmail'); setTimeout(() => inp.focus(), 50);
+  d.querySelector('form').onsubmit = ev => { ev.preventDefault(); const v = inp.value.trim().toLowerCase();
+    if (!EMRE.test(v) || v.length > 120) { $('#gErr').textContent = 'Please type a valid email, e.g. name@gmail.com'; sfx('bad'); inp.focus(); return; }
+    try { localStorage.setItem('commlab:email', v); } catch (e) {}
+    hideGate(); sfx('ok'); logSignIn(v, page); paintMe(); };
+}
+function hideGate() { const g = $('#gate'); if (g) g.remove(); document.documentElement.classList.remove('gated'); }
+function paintMe() { const m = $('#meLine'); if (!m) return; const e = myEmail(); m.innerHTML = e ? `Signed in as <b>${e.replace(/</g, '&lt;')}</b> · <a href="#" id="meChange">change</a>` : ''; const c = $('#meChange'); if (c) c.onclick = ev => { ev.preventDefault(); try { localStorage.removeItem('commlab:email'); sessionStorage.removeItem('commlab:logged'); } catch (e) {} paintMe(); if (!$('#v-bench').hidden) showGate(location.hash.slice(1)); }; }
+async function openAdmin() {
+  let p = $('#adm'); if (!p) { p = document.createElement('div'); p.id = 'adm'; p.className = 'adm'; document.body.appendChild(p); }
+  p.innerHTML = `<div class="acard"><div class="ahead"><h2>Who signed in</h2><span class="amute">visible only to the site owner</span><a href="#home" class="aclose" aria-label="Close">✕</a></div><div id="aBody" class="amute">Loading…</div></div>`;
+  let K; try { K = await fb(); } catch (e) { $('#aBody').textContent = 'Could not reach the sign-in service (are you offline?).'; return; }
+  const { U, F, auth, db } = K;
+  const render = async user => {
+    const b = $('#aBody'); if (!b) return;
+    if (!user) { b.innerHTML = `<p>Sign in with the owner's Google account to see the list.</p><button class="btn pri" id="aIn">Sign in with Google</button>`; $('#aIn').onclick = async () => { try { await U.signInWithPopup(auth, new U.GoogleAuthProvider()); } catch (e) { b.insertAdjacentHTML('beforeend', `<p class="gerr">${e.code || e.message}</p>`); } }; return; }
+    if ((user.email || '').toLowerCase() !== OWNER) { b.innerHTML = `<p>You are signed in as <b>${user.email}</b>. This page is for the site owner only.</p><button class="btn" id="aOut">Sign out</button>`; $('#aOut').onclick = () => U.signOut(auth); return; }
+    b.innerHTML = 'Loading the list…';
+    try {
+      const snap = await F.getDocs(F.query(F.collection(db, 'logins'), F.orderBy('at', 'desc'), F.limit(10000)));
+      const by = new Map(); let today = 0; const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      snap.forEach(doc => { const r = doc.data(), t = r.at && r.at.toDate ? r.at.toDate() : null; if (t && t >= d0) today++; const k = r.email; const o = by.get(k) || { email: k, n: 0, first: t, last: t, pages: new Set() }; o.n++; if (t && (!o.first || t < o.first)) o.first = t; if (t && (!o.last || t > o.last)) o.last = t; if (r.page) o.pages.add(r.page); by.set(k, o); });
+      const rows = [...by.values()].sort((a, b) => (b.last || 0) - (a.last || 0));
+      const fmt = t => t ? t.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+      b.innerHTML = `<div class="astats"><div><b>${rows.length}</b><span>different emails</span></div><div><b>${snap.size}</b><span>sign-ins</span></div><div><b>${today}</b><span>today</span></div></div>
+        <div class="atools"><input id="aQ" placeholder="Search email…"><button class="btn" id="aCopy">Copy emails</button><button class="btn" id="aCsv">Download CSV</button><button class="btn" id="aRef">Refresh</button><button class="btn" id="aOut">Sign out</button></div>
+        <div class="atab"><table><thead><tr><th>#</th><th>Email</th><th>First sign-in</th><th>Last sign-in</th><th>Times</th></tr></thead><tbody>${rows.map((r, i) => `<tr data-e="${r.email}"><td>${i + 1}</td><td>${r.email}</td><td>${fmt(r.first)}</td><td>${fmt(r.last)}</td><td>${r.n}</td></tr>`).join('') || '<tr><td colspan="5">Nobody yet.</td></tr>'}</tbody></table></div>`;
+      $('#aQ').oninput = e => { const q = e.target.value.toLowerCase(); $$('#aBody tbody tr[data-e]').forEach(tr => tr.hidden = !tr.dataset.e.includes(q)); };
+      $('#aCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(rows.map(r => r.email).join('\n')); sfx('ok'); $('#aCopy').textContent = 'Copied ✓'; };
+      $('#aCsv').onclick = () => { const csv = 'email,first,last,times\n' + rows.map(r => [r.email, r.first ? r.first.toISOString() : '', r.last ? r.last.toISOString() : '', r.n].join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'commlab-sign-ins.csv'; a.click(); };
+      $('#aRef').onclick = () => render(auth.currentUser); $('#aOut').onclick = () => U.signOut(auth);
+    } catch (e) { b.innerHTML = `<p class="gerr">Could not read the list: ${e.code || e.message}</p>`; }
+  };
+  U.onAuthStateChanged(auth, render);
+}
+
 /* ---------- routing ---------- */
 function route() {
   const h = location.hash.slice(1) || 'home', e = [...EXPS, FREE].find(x => x.id === h);
   const bench = !!e || h === 'bench';
   $('#v-home').hidden = bench; $('#v-bench').hidden = !bench;
+  if (bench && !myEmail()) showGate(h); else hideGate();
+  if (h === 'admin') openAdmin(); else { const a = $('#adm'); if (a) a.remove(); }
   $$('.top nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === (bench ? 'bench' : h === 'kits' || h === 'experiments' || h === 'verify' ? h : 'home')));
   if (bench) {
     const tgt = e || [...EXPS, FREE].find(x => x.id === store.exp) || EXPS[0];
@@ -892,4 +951,4 @@ initHome(); initRack(); initCassy(); renderVerify();
 $('#shotrow').onclick = e => { const im = e.target.closest('img'); if (!im) return; $('#dlgImg').src = S.shots[+im.dataset.i].url; $('#dlg').showModal(); };
 $('#dlgClose').onclick = () => $('#dlg').close();
 $('#dlgCopy').onclick = async () => { try { const b = await (await fetch($('#dlgImg').src)).blob(); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); $('#dlgCopy').textContent = 'Copied'; } catch (err) { $('#dlgCopy').textContent = 'Copy not allowed here — right-click the image'; } setTimeout(() => $('#dlgCopy').textContent = 'Copy image', 2500); };
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', route); route(); paintMe(); if (myEmail()) logSignIn(myEmail(), location.hash.slice(1) || 'home');
