@@ -89,6 +89,23 @@ button,select,input{font:inherit;color:inherit}
 @media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
 .ghl{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:inherit}.ghl:hover{background:#ffffff14}
 [hidden]{display:none!important}
+/* ---- sign-in gate & owner list ---- */
+.gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 500px at 50% 0%,#1c3d8fcc,transparent 70%),#070f26e6;backdrop-filter:blur(8px)}
+html.gated body{overflow:hidden}
+.gcard{width:min(440px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:28px 26px 20px;display:grid;gap:12px;box-shadow:0 30px 80px #0008;text-align:center;position:relative;isolation:isolate}
+.gcard::before{content:"";position:absolute;inset:-1px;border-radius:21px;padding:1px;background:conic-gradient(from var(--a,0deg),#e0115f,#2f6bff,#38f9a0,#e9c46a,#e0115f);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 7s linear infinite;z-index:-1}
+.glogo{width:52px;height:52px;margin:0 auto;border-radius:14px;background:var(--mag);color:#fff;display:grid;place-items:center;font:900 26px "Red Hat Display"}
+.gcard h2{margin:0;font:800 24px "Red Hat Display"}.gcard p{margin:0;color:var(--mute)}
+.gcard input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px;text-align:center}.gcard input:focus{outline:2px solid var(--mag);border-color:transparent}
+.gcard .btn{justify-content:center;min-height:48px;font-size:16px}.btn.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+.gcard small{color:var(--mute);font-size:12px;line-height:1.5}.gerr{color:var(--bad);font-size:13px;min-height:1px}.gback{color:var(--mute);font-size:13px}
+.meline{font-size:12px;color:#9fb0db;margin-top:10px}.meline b{color:#fff;font-weight:600}.meline a{display:inline!important;color:#e9c46a!important;padding:0!important}
+.adm{position:fixed;inset:0;z-index:210;overflow:auto;padding:4vh 16px;background:#070f26ee;backdrop-filter:blur(6px)}
+.acard{max-width:980px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px}
+.ahead{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}.ahead h2{margin:0;font:800 24px "Red Hat Display"}.amute{color:var(--mute);font-size:13px}.aclose{margin-left:auto;color:var(--mute);text-decoration:none;font-size:20px}
+.astats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}.astats div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}.astats b{display:block;font:700 28px "Share Tech Mono",monospace}.astats span{color:var(--mute);font-size:13px}
+.atools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.atools input{flex:1;min-width:180px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}.atools .btn{min-height:40px}
+.atab{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px}.atab table{width:100%;border-collapse:collapse;font-size:14px}.atab th{position:sticky;top:0;background:var(--bg);text-align:left;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.atab th,.atab td{padding:8px 12px;border-bottom:1px solid var(--line)}.atab td:first-child,.atab td:nth-child(5){font-family:"Share Tech Mono",monospace}
 /* ---- dark screen fixes ---- */
 :root[data-theme=dark] .sa{background:#14244d;color:#dbe3f6}
 :root[data-theme=dark] .stab th{background:#17295a;color:#c9d3ee}
@@ -253,7 +270,7 @@ footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1p
 <section class="band" id="news"><div class="wrap">
  <div class="sec-h"><div><h2>What’s new</h2><p>The bench keeps improving. Found something wrong or have an idea? <a class="ext" data-repo="issues/new/choose" href="#">Tell us on GitHub</a>.</p></div></div>
  <ol class="news">
-  <li><time>11 Dec 2026</time><div><b>Public release</b> — open source on GitHub, report-a-problem links on every page, What’s new, and a light / dark screen switch (☀ / ☾ in the top bar).</div></li>
+  <li><time>11 Dec 2026</time><div><b>Public release</b> — open source on GitHub, report-a-problem links on every page, What’s new, a light / dark screen switch (☀ / ☾ in the top bar), and a one-time email entry before the bench opens.</div></li>
   <li><time>10 Dec 2026</time><div><b>CASSY Lab 2 tools</b> — markers, measure difference, zoom, undo/redo, per-channel shift &amp; scale, value table, true-sampling look, continuous measurement with trigger.</div></li>
   <li><time>10 Dec 2026</time><div><b>Lab sheets</b> — every question of the manual answered; 21 tables filled live from the bench; live probe on every socket; sounds.</div></li>
   <li><time>9 Dec 2026</time><div><b>Experiments 3 and 8</b> — noise &amp; SNR, PCM with TDM, quantization noise, DPCM. Accuracy report against theory.</div></li>
@@ -262,12 +279,12 @@ footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1p
 <footer class="foot">
  <div class="wrap fgrid">
   <div class="fbrand"><div class="flogo"><span class="lg">∿</span><b>CommLab Virtual Bench</b></div><p>ENEE4113 Communication Laboratory<br>Electrical &amp; Computer Engineering · Birzeit University</p>
-   <p class="fcred">Designed &amp; built by <b>Ahmad Qatu</b><br>Supervised by Dr. Ashraf Al-Rimawi &amp; Dr. Rawan Sobh<br><span>in collaboration with Mahmoud Ghanem</span></p></div>
+   <p class="fcred">Designed &amp; built by <b>Ahmad Qatu</b><br>Supervised by Dr. Ashraf Al-Rimawi &amp; Dr. Rawan Sobh<br><span>in collaboration with Mahmoud Ghanem</span></p><p class="meline" id="meLine"></p></div>
   <div><h4>Lab</h4><a href="#experiments">Experiments</a><a href="#exp-1">Start with Exp 1</a><a href="#free">Free wiring</a><a href="#kits">The kits</a><a href="#verify">Accuracy report</a></div>
   <div><h4>Project</h4><a class="ext" data-repo="" href="#">Source on GitHub</a><a class="ext" data-repo="issues/new/choose" href="#">Report a problem</a><a class="ext" data-repo="discussions" href="#">Questions &amp; ideas</a><a href="#news">What’s new</a><a class="ext" data-repo="blob/main/LICENSE" href="#">License (MIT)</a></div>
   <div><h4>Share</h4><a href="#" id="shWa">Send to classmates on WhatsApp</a><a href="#" id="shCopy">Copy the link</a><a class="ext" data-repo="archive/refs/heads/main.zip" href="#">Download for offline use</a></div>
  </div>
- <div class="wrap fbot"><span>© 2026 Ahmad Qatu · Leybold® panels redrawn for study · the simulation runs entirely in your browser — nothing is uploaded.</span><span>Not an official university or Leybold product.</span></div>
+ <div class="wrap fbot"><span>© 2026 Ahmad Qatu · Leybold® panels redrawn for study · the simulation runs entirely in your browser; only your sign-in email is recorded, for the author.</span><span>Not an official university or Leybold product.</span></div>
 </footer>
 </main>
 
@@ -2799,11 +2816,70 @@ function heroAnim() {
   requestAnimationFrame(loop);
 }
 
+/* ---------- sign-in (email) + owner-only list ---------- */
+const FBCFG = { apiKey: 'AIzaSyDdVntmrKT6g-QuDnB8pCNGlyGJs6jpeo8', authDomain: 'commlab-virtual-bench.firebaseapp.com', projectId: 'commlab-virtual-bench', appId: '1:220229237461:web:ce3a7519cbb9eadc52405c' };
+const OWNER = 'ahmadqatu18@gmail.com', FBV = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const EMRE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+let FBP = null;
+function fb() { if (!FBP) FBP = (async () => { const [A, F, U] = await Promise.all([import(FBV + 'firebase-app.js'), import(FBV + 'firebase-firestore.js'), import(FBV + 'firebase-auth.js')]); const app = A.initializeApp(FBCFG); return { F, U, db: F.getFirestore(app), auth: U.getAuth(app) }; })(); return FBP; }
+const myEmail = () => { try { return localStorage.getItem('commlab:email') || ''; } catch (e) { return ''; } };
+async function logSignIn(email, page) {
+  try { if (sessionStorage.getItem('commlab:logged') === email) return; } catch (e) {}
+  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname)) return;
+  try { const { F, db } = await fb(); await F.addDoc(F.collection(db, 'logins'), { email, at: F.serverTimestamp(), page: String(page || '').slice(0, 40) }); try { sessionStorage.setItem('commlab:logged', email); } catch (e) {} } catch (e) { console.warn('sign-in log failed', e); }
+}
+function showGate(page) {
+  if ($('#gate')) return;
+  const d = document.createElement('div'); d.id = 'gate'; d.className = 'gate';
+  d.innerHTML = `<form class="gcard" novalidate><div class="glogo">∿</div><h2>Welcome to the bench</h2><p>Enter your email to open the experiments.</p>
+    <input id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@student.birzeit.edu" required>
+    <div class="gerr" id="gErr"></div><button class="btn pri" type="submit">Open the bench ›</button>
+    <small>Your Gmail or university email both work — no password. Only the site author (Ahmad Qatu) can see who signed in; it is never shown to other students.</small>
+    <a href="#home" class="gback">‹ Back to home</a></form>`;
+  document.body.appendChild(d); document.documentElement.classList.add('gated');
+  const inp = d.querySelector('#gEmail'); setTimeout(() => inp.focus(), 50);
+  d.querySelector('form').onsubmit = ev => { ev.preventDefault(); const v = inp.value.trim().toLowerCase();
+    if (!EMRE.test(v) || v.length > 120) { $('#gErr').textContent = 'Please type a valid email, e.g. name@gmail.com'; sfx('bad'); inp.focus(); return; }
+    try { localStorage.setItem('commlab:email', v); } catch (e) {}
+    hideGate(); sfx('ok'); logSignIn(v, page); paintMe(); };
+}
+function hideGate() { const g = $('#gate'); if (g) g.remove(); document.documentElement.classList.remove('gated'); }
+function paintMe() { const m = $('#meLine'); if (!m) return; const e = myEmail(); m.innerHTML = e ? `Signed in as <b>${e.replace(/</g, '&lt;')}</b> · <a href="#" id="meChange">change</a>` : ''; const c = $('#meChange'); if (c) c.onclick = ev => { ev.preventDefault(); try { localStorage.removeItem('commlab:email'); sessionStorage.removeItem('commlab:logged'); } catch (e) {} paintMe(); if (!$('#v-bench').hidden) showGate(location.hash.slice(1)); }; }
+async function openAdmin() {
+  let p = $('#adm'); if (!p) { p = document.createElement('div'); p.id = 'adm'; p.className = 'adm'; document.body.appendChild(p); }
+  p.innerHTML = `<div class="acard"><div class="ahead"><h2>Who signed in</h2><span class="amute">visible only to the site owner</span><a href="#home" class="aclose" aria-label="Close">✕</a></div><div id="aBody" class="amute">Loading…</div></div>`;
+  let K; try { K = await fb(); } catch (e) { $('#aBody').textContent = 'Could not reach the sign-in service (are you offline?).'; return; }
+  const { U, F, auth, db } = K;
+  const render = async user => {
+    const b = $('#aBody'); if (!b) return;
+    if (!user) { b.innerHTML = `<p>Sign in with the owner's Google account to see the list.</p><button class="btn pri" id="aIn">Sign in with Google</button>`; $('#aIn').onclick = async () => { try { await U.signInWithPopup(auth, new U.GoogleAuthProvider()); } catch (e) { b.insertAdjacentHTML('beforeend', `<p class="gerr">${e.code || e.message}</p>`); } }; return; }
+    if ((user.email || '').toLowerCase() !== OWNER) { b.innerHTML = `<p>You are signed in as <b>${user.email}</b>. This page is for the site owner only.</p><button class="btn" id="aOut">Sign out</button>`; $('#aOut').onclick = () => U.signOut(auth); return; }
+    b.innerHTML = 'Loading the list…';
+    try {
+      const snap = await F.getDocs(F.query(F.collection(db, 'logins'), F.orderBy('at', 'desc'), F.limit(10000)));
+      const by = new Map(); let today = 0; const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      snap.forEach(doc => { const r = doc.data(), t = r.at && r.at.toDate ? r.at.toDate() : null; if (t && t >= d0) today++; const k = r.email; const o = by.get(k) || { email: k, n: 0, first: t, last: t, pages: new Set() }; o.n++; if (t && (!o.first || t < o.first)) o.first = t; if (t && (!o.last || t > o.last)) o.last = t; if (r.page) o.pages.add(r.page); by.set(k, o); });
+      const rows = [...by.values()].sort((a, b) => (b.last || 0) - (a.last || 0));
+      const fmt = t => t ? t.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+      b.innerHTML = `<div class="astats"><div><b>${rows.length}</b><span>different emails</span></div><div><b>${snap.size}</b><span>sign-ins</span></div><div><b>${today}</b><span>today</span></div></div>
+        <div class="atools"><input id="aQ" placeholder="Search email…"><button class="btn" id="aCopy">Copy emails</button><button class="btn" id="aCsv">Download CSV</button><button class="btn" id="aRef">Refresh</button><button class="btn" id="aOut">Sign out</button></div>
+        <div class="atab"><table><thead><tr><th>#</th><th>Email</th><th>First sign-in</th><th>Last sign-in</th><th>Times</th></tr></thead><tbody>${rows.map((r, i) => `<tr data-e="${r.email}"><td>${i + 1}</td><td>${r.email}</td><td>${fmt(r.first)}</td><td>${fmt(r.last)}</td><td>${r.n}</td></tr>`).join('') || '<tr><td colspan="5">Nobody yet.</td></tr>'}</tbody></table></div>`;
+      $('#aQ').oninput = e => { const q = e.target.value.toLowerCase(); $$('#aBody tbody tr[data-e]').forEach(tr => tr.hidden = !tr.dataset.e.includes(q)); };
+      $('#aCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(rows.map(r => r.email).join('\n')); sfx('ok'); $('#aCopy').textContent = 'Copied ✓'; };
+      $('#aCsv').onclick = () => { const csv = 'email,first,last,times\n' + rows.map(r => [r.email, r.first ? r.first.toISOString() : '', r.last ? r.last.toISOString() : '', r.n].join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'commlab-sign-ins.csv'; a.click(); };
+      $('#aRef').onclick = () => render(auth.currentUser); $('#aOut').onclick = () => U.signOut(auth);
+    } catch (e) { b.innerHTML = `<p class="gerr">Could not read the list: ${e.code || e.message}</p>`; }
+  };
+  U.onAuthStateChanged(auth, render);
+}
+
 /* ---------- routing ---------- */
 function route() {
   const h = location.hash.slice(1) || 'home', e = [...EXPS, FREE].find(x => x.id === h);
   const bench = !!e || h === 'bench';
   $('#v-home').hidden = bench; $('#v-bench').hidden = !bench;
+  if (bench && !myEmail()) showGate(h); else hideGate();
+  if (h === 'admin') openAdmin(); else { const a = $('#adm'); if (a) a.remove(); }
   $$('.top nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === (bench ? 'bench' : h === 'kits' || h === 'experiments' || h === 'verify' ? h : 'home')));
   if (bench) {
     const tgt = e || [...EXPS, FREE].find(x => x.id === store.exp) || EXPS[0];
@@ -2923,7 +2999,7 @@ initHome(); initRack(); initCassy(); renderVerify();
 $('#shotrow').onclick = e => { const im = e.target.closest('img'); if (!im) return; $('#dlgImg').src = S.shots[+im.dataset.i].url; $('#dlg').showModal(); };
 $('#dlgClose').onclick = () => $('#dlg').close();
 $('#dlgCopy').onclick = async () => { try { const b = await (await fetch($('#dlgImg').src)).blob(); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); $('#dlgCopy').textContent = 'Copied'; } catch (err) { $('#dlgCopy').textContent = 'Copy not allowed here — right-click the image'; } setTimeout(() => $('#dlgCopy').textContent = 'Copy image', 2500); };
-addEventListener('hashchange', route); route();
+addEventListener('hashchange', route); route(); paintMe(); if (myEmail()) logSignIn(myEmail(), location.hash.slice(1) || 'home');
 
 })();
 </script>

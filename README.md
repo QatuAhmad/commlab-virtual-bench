@@ -59,7 +59,7 @@ Patch the Leybold kits exactly like in the lab, then open CASSY Lab and see the 
 4. Read the **CASSY** window below. Right-click the diagram for markers, zoom and measurements; **Ctrl+Z** undoes anything.
 5. Switch to **Lab sheet** for the answers and the tables, measured live.
 
-> Works on laptops, tablets and phones. Nothing is uploaded — the whole simulation runs in your browser.
+> Works on laptops, tablets and phones. The whole simulation runs in your browser. Before the bench opens you type your email once (no password); only the site author can see the list of emails.
 > **Offline:** download this repository (Code → Download ZIP) and open `index.html`.
 
 <table><tr>
